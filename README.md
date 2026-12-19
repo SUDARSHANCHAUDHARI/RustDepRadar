@@ -36,7 +36,11 @@ cargo build --release
 ./target/release/depradar --about
 ```
 
-The default root is `~/SUDARSHAN_CODE/sudarshan_repos`, the same as the Python tool. The HTML report is written to the current folder.
+The default root is `~/SUDARSHAN_CODE/sudarshan_repos`, the same as the Python tool. The HTML report is written to the current folder and opened with `open` (macOS) or `xdg-open` (Linux).
+
+To install it on your PATH instead: `cargo install --path .`, then run `depradar --version`.
+
+Exit codes: `0` on success (drift is reported, not an error), `1` if the HTML report cannot be written, `2` for a bad argument or a `--root` that is not a readable directory.
 
 ## Requirements
 
