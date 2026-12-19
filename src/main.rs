@@ -32,10 +32,18 @@ fn default_root() -> PathBuf {
 }
 
 fn main() -> ExitCode {
+    // Default SIGPIPE so `depradar | head` exits quietly instead of panicking.
+    unsafe {
+        libc::signal(libc::SIGPIPE, libc::SIG_DFL);
+    }
     let a = Args::parse();
     if a.about {
         println!("{ABOUT}");
         return ExitCode::SUCCESS;
+    }
+    if !a.root.is_dir() {
+        eprintln!("depradar: --root {} is not a readable directory", a.root.display());
+        return ExitCode::from(2);
     }
     let libs = collect(&a.root);
     if a.html {

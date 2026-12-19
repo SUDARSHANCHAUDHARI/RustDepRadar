@@ -302,7 +302,8 @@ pub fn render_html(libs: &Libs, out_dir: &Path, open_after: bool) -> io::Result<
     let kb = fs::metadata(&out)?.len() / 1024;
     println!("  wrote {}  ({kb}KB, {} libs)", out.display(), libs.len());
     if open_after {
-        let _ = Command::new("open").arg(&out).status();
+        let opener = if cfg!(target_os = "macos") { "open" } else { "xdg-open" };
+        let _ = Command::new(opener).arg(&out).status();
     }
     Ok(out)
 }
