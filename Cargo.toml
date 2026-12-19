@@ -1,0 +1,31 @@
+[package]
+name = "depradar"
+version = "1.0.0"
+edition = "2021"
+rust-version = "1.75"
+authors = ["Sudarshan Chaudhari <sunny.sudarshan@gmail.com>"]
+description = "Find libraries pinned to different versions across your repos, scanning all manifests in parallel"
+license = "MIT"
+repository = "https://github.com/SUDARSHANCHAUDHARI/RustDepRadar"
+readme = "README.md"
+keywords = ["dependencies", "drift", "npm", "gradle", "cli"]
+categories = ["command-line-utilities", "development-tools"]
+
+[lib]
+name = "depradar"
+path = "src/lib.rs"
+
+[[bin]]
+name = "depradar"
+path = "src/main.rs"
+
+[dependencies]
+clap = { version = "4", features = ["derive"] }
+rayon = "1"
+regex = "1"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+chrono = { version = "0.4", default-features = false, features = ["clock"] }
+
+[dev-dependencies]
+tempfile = "3"
