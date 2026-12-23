@@ -9,7 +9,10 @@ fn bin() -> Command {
 
 #[test]
 fn missing_root_is_an_error() {
-    let out = bin().args(["--root", "/definitely/not/here"]).output().unwrap();
+    let out = bin()
+        .args(["--root", "/definitely/not/here"])
+        .output()
+        .unwrap();
     assert_eq!(out.status.code(), Some(2));
     assert!(String::from_utf8_lossy(&out.stderr).contains("not a readable directory"));
 }
@@ -54,7 +57,10 @@ fn closed_stdout_does_not_panic() {
         fs::create_dir_all(d.path().join(format!("r{i}/.git"))).unwrap();
         fs::write(
             d.path().join(format!("r{i}/package.json")),
-            format!(r#"{{"dependencies":{{"lib{}":"1.0.{i}","other":"{i}.0.0"}}}}"#, i % 7),
+            format!(
+                r#"{{"dependencies":{{"lib{}":"1.0.{i}","other":"{i}.0.0"}}}}"#,
+                i % 7
+            ),
         )
         .unwrap();
     }

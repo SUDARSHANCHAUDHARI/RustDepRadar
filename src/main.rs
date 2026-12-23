@@ -7,7 +7,11 @@ use depradar::{collect, render_html, render_term, ABOUT};
 
 /// DepRadar: dependency version drift.
 #[derive(Parser)]
-#[command(name = "depradar", version, about = "DepRadar \u{2014} dependency version drift")]
+#[command(
+    name = "depradar",
+    version,
+    about = "DepRadar \u{2014} dependency version drift"
+)]
 struct Args {
     /// Write dep-report.html (in the current folder) instead of the terminal report
     #[arg(long)]
@@ -27,7 +31,9 @@ struct Args {
 }
 
 fn default_root() -> PathBuf {
-    let home = std::env::var_os("HOME").map(PathBuf::from).unwrap_or_default();
+    let home = std::env::var_os("HOME")
+        .map(PathBuf::from)
+        .unwrap_or_default();
     home.join("SUDARSHAN_CODE").join("sudarshan_repos")
 }
 
@@ -42,7 +48,10 @@ fn main() -> ExitCode {
         return ExitCode::SUCCESS;
     }
     if !a.root.is_dir() {
-        eprintln!("depradar: --root {} is not a readable directory", a.root.display());
+        eprintln!(
+            "depradar: --root {} is not a readable directory",
+            a.root.display()
+        );
         return ExitCode::from(2);
     }
     let libs = collect(&a.root);
