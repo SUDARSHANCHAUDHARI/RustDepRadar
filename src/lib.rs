@@ -25,8 +25,17 @@ pub const R: &str = "\x1b[31m";
 pub const ABOUT: &str = "\n  DepRadar v1.0\n  Author:  Sudarshan Chaudhari\n  Company: SudarshanTechLabs\n  \u{a9} 2026 SudarshanTechLabs. All rights reserved.\n  sunny.sudarshan@gmail.com\n";
 
 const PRUNE: [&str; 11] = [
-    "node_modules", "build", ".gradle", "DerivedData", "graphify-out", "Pods", ".venv", "venv",
-    "dist", ".next", "vendor",
+    "node_modules",
+    "build",
+    ".gradle",
+    "DerivedData",
+    "graphify-out",
+    "Pods",
+    ".venv",
+    "venv",
+    "dist",
+    ".next",
+    "vendor",
 ];
 
 /// library -> version -> repos that declare it.
@@ -51,7 +60,11 @@ pub fn json_for_script<T: Serialize>(obj: &T) -> String {
 fn rel_to(p: &Path, root: &Path) -> Option<String> {
     p.strip_prefix(root).ok().map(|r| {
         let s = r.display().to_string();
-        if s.is_empty() { ".".to_string() } else { s }
+        if s.is_empty() {
+            ".".to_string()
+        } else {
+            s
+        }
     })
 }
 
@@ -70,7 +83,9 @@ pub fn repo_of(path: &Path, root: &Path) -> String {
 }
 
 fn name_of(p: &Path) -> String {
-    p.file_name().map(|n| n.to_string_lossy().into_owned()).unwrap_or_default()
+    p.file_name()
+        .map(|n| n.to_string_lossy().into_owned())
+        .unwrap_or_default()
 }
 
 fn is_manifest(name: &str) -> bool {
@@ -111,7 +126,9 @@ fn walk(dir: &Path) -> Vec<PathBuf> {
 }
 
 fn read_text(fp: &Path) -> Option<String> {
-    fs::read(fp).ok().map(|b| String::from_utf8_lossy(&b).into_owned())
+    fs::read(fp)
+        .ok()
+        .map(|b| String::from_utf8_lossy(&b).into_owned())
 }
 
 fn versions_block_re() -> &'static Regex {
@@ -127,8 +144,12 @@ fn version_line_re() -> &'static Regex {
 /// Parse the `[versions]` block of a Gradle version catalog.
 pub fn parse_toml_versions(fp: &Path) -> BTreeMap<String, String> {
     let mut out = BTreeMap::new();
-    let Some(text) = read_text(fp) else { return out };
-    let Some(m) = versions_block_re().captures(&text) else { return out };
+    let Some(text) = read_text(fp) else {
+        return out;
+    };
+    let Some(m) = versions_block_re().captures(&text) else {
+        return out;
+    };
     for line in m[1].lines() {
         if let Some(mm) = version_line_re().captures(line) {
             out.insert(format!("gradle:{}", &mm[1]), mm[2].to_string());
@@ -140,15 +161,21 @@ pub fn parse_toml_versions(fp: &Path) -> BTreeMap<String, String> {
 /// Parse dependencies and devDependencies of a `package.json`.
 pub fn parse_package_json(fp: &Path) -> BTreeMap<String, String> {
     let mut out = BTreeMap::new();
-    let Some(text) = read_text(fp) else { return out };
-    let Ok(serde_json::Value::Object(data)) = serde_json::from_str::<serde_json::Value>(&text) else {
+    let Some(text) = read_text(fp) else {
+        return out;
+    };
+    let Ok(serde_json::Value::Object(data)) = serde_json::from_str::<serde_json::Value>(&text)
+    else {
         return out;
     };
     for section in ["dependencies", "devDependencies"] {
         if let Some(serde_json::Value::Object(deps)) = data.get(section) {
             for (name, ver) in deps {
                 if let serde_json::Value::String(v) = ver {
-                    out.insert(format!("npm:{name}"), v.trim_start_matches(['^', '~']).to_string());
+                    out.insert(
+                        format!("npm:{name}"),
+                        v.trim_start_matches(['^', '~']).to_string(),
+                    );
                 }
             }
         }
@@ -161,7 +188,10 @@ pub fn collect(root: &Path) -> Libs {
     let parsed: Vec<(String, BTreeMap<String, String>)> = find_manifests(root)
         .par_iter()
         .map(|fp| {
-            let name = fp.file_name().map(|n| n.to_string_lossy().into_owned()).unwrap_or_default();
+            let name = fp
+                .file_name()
+                .map(|n| n.to_string_lossy().into_owned())
+                .unwrap_or_default();
             let found = if name == "libs.versions.toml" {
                 parse_toml_versions(fp)
             } else {
@@ -173,7 +203,11 @@ pub fn collect(root: &Path) -> Libs {
     let mut libs = Libs::new();
     for (repo, found) in parsed {
         for (lib, ver) in found {
-            libs.entry(lib).or_default().entry(ver).or_default().insert(repo.clone());
+            libs.entry(lib)
+                .or_default()
+                .entry(ver)
+                .or_default()
+                .insert(repo.clone());
         }
     }
     libs
@@ -192,7 +226,11 @@ pub fn render_term(libs: &Libs, show_all: bool) -> String {
         libs.iter().filter(|(_, v)| v.len() > 1).collect();
     let single = libs.len() - drift.len();
     let mut out = String::new();
-    out += &format!("\n{B}  DepRadar \u{2014} {} libraries, {} with version drift{W}\n", libs.len(), drift.len());
+    out += &format!(
+        "\n{B}  DepRadar \u{2014} {} libraries, {} with version drift{W}\n",
+        libs.len(),
+        drift.len()
+    );
     out += &format!("  {DIM}{single} pinned to a single version across the portfolio{W}\n\n");
     let mut items = drift;
     items.sort_by(|a, b| b.1.len().cmp(&a.1.len()).then_with(|| a.0.cmp(b.0)));
@@ -282,7 +320,10 @@ pub fn html_report(libs: &Libs, generated: &str) -> String {
             count: vers.len(),
             versions: ranked(vers)
                 .into_iter()
-                .map(|(v, r)| VersionRow { v: v.clone(), repos: r.iter().cloned().collect() })
+                .map(|(v, r)| VersionRow {
+                    v: v.clone(),
+                    repos: r.iter().cloned().collect(),
+                })
                 .collect(),
         })
         .collect();
@@ -302,7 +343,11 @@ pub fn render_html(libs: &Libs, out_dir: &Path, open_after: bool) -> io::Result<
     let kb = fs::metadata(&out)?.len() / 1024;
     println!("  wrote {}  ({kb}KB, {} libs)", out.display(), libs.len());
     if open_after {
-        let opener = if cfg!(target_os = "macos") { "open" } else { "xdg-open" };
+        let opener = if cfg!(target_os = "macos") {
+            "open"
+        } else {
+            "xdg-open"
+        };
         let _ = Command::new(opener).arg(&out).status();
     }
     Ok(out)
