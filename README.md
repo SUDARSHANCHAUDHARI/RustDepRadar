@@ -6,7 +6,7 @@
 
 > Find libraries pinned to different versions across your repos, scanning all manifests in parallel.
 
-**RustDepRadar** is a Rust port of my Python tool [DepRadar](https://github.com/SUDARSHANCHAUDHARI/DepRadar). It reads the declared dependency versions in every repo under a folder and flags drift: the same library pinned to different versions in different repos. It works offline and reads files in parallel.
+**RustDepRadar** reads the declared dependency versions in every repo under a folder and flags drift: the same library pinned to different versions in different repos. It works offline and reads files in parallel.
 
 ## Overview
 
@@ -36,7 +36,7 @@ cargo build --release
 ./target/release/depradar --about
 ```
 
-The default root is `~/SUDARSHAN_CODE/sudarshan_repos`, the same as the Python tool. The HTML report is written to the current folder and opened with `open` (macOS) or `xdg-open` (Linux).
+The default root is the current folder. The HTML report is written to the current folder and opened with `open` (macOS) or `xdg-open` (Linux).
 
 To install it on your PATH instead: `cargo install --path .`, then run `depradar --version`.
 

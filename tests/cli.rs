@@ -75,3 +75,20 @@ fn closed_stdout_does_not_panic() {
     let out = child.wait_with_output().unwrap();
     assert!(!String::from_utf8_lossy(&out.stderr).contains("panicked"));
 }
+
+#[test]
+fn default_root_is_the_current_folder() {
+    let d = tempdir().unwrap();
+    for (repo, version) in [("a", "17.0.2"), ("b", "18.0.0")] {
+        fs::create_dir_all(d.path().join(repo).join(".git")).unwrap();
+        fs::write(
+            d.path().join(repo).join("package.json"),
+            format!(r#"{{"dependencies":{{"react":"{version}"}}}}"#),
+        )
+        .unwrap();
+    }
+    let out = bin().current_dir(d.path()).output().unwrap();
+    assert!(out.status.success());
+    let text = String::from_utf8_lossy(&out.stdout);
+    assert!(text.contains("npm:react") && text.contains("17.0.2") && text.contains("18.0.0"));
+}
