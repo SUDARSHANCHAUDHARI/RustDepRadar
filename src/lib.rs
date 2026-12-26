@@ -22,7 +22,7 @@ pub const DIM: &str = "\x1b[90m";
 pub const Y: &str = "\x1b[33m";
 pub const R: &str = "\x1b[31m";
 
-pub const ABOUT: &str = "\n  DepRadar v1.0\n  Author:  Sudarshan Chaudhari\n  Company: SudarshanTechLabs\n  \u{a9} 2026 SudarshanTechLabs. All rights reserved.\n  sunny.sudarshan@gmail.com\n";
+pub const ABOUT: &str = "\n  DepRadar v1.0\n  Author:  Sudarshan Chaudhari\n  Company: SudarshanTechLabs\n  \u{a9} 2026 SudarshanTechLabs. MIT License.\n  sunny.sudarshan@gmail.com\n";
 
 const PRUNE: [&str; 11] = [
     "node_modules",
@@ -308,7 +308,7 @@ ${r.versions.map(v=>`<div class="ver"><span class="vn">${esc(v.v)}</span><span c
 }
 render();
 </script>
-<footer style="text-align:center;color:#555;font-size:11px;padding:20px 28px;border-top:1px solid #222;margin-top:12px">DepRadar v1.0 · Sudarshan Chaudhari · SudarshanTechLabs · © 2026 SudarshanTechLabs. All rights reserved. · <a href="mailto:sunny.sudarshan@gmail.com" style="color:#7c9cff">sunny.sudarshan@gmail.com</a></footer>
+<footer style="text-align:center;color:#555;font-size:11px;padding:20px 28px;border-top:1px solid #222;margin-top:12px">DepRadar v1.0 · Sudarshan Chaudhari · SudarshanTechLabs · © 2026 SudarshanTechLabs. MIT License. · <a href="mailto:sunny.sudarshan@gmail.com" style="color:#7c9cff">sunny.sudarshan@gmail.com</a></footer>
 </body></html>"##;
 
 /// Build the HTML report text.
